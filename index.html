@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <div class="search">
+      <input type="text" placeholder="Enter city name..." spellcheck="false">
+      <button><img src="images/search.png" alt="search"></button>
+    </div>
+    <div class="weather">
+      <img src="images/rain.png" class="weather-icon">
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">Loading...</h2>
+      
+      <div class="details">
+        <div class="col">
+          <img src="images/humidity.png">
+          <div>
+            <p class="humidity">--%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+        <div class="col">
+          <img src="images/wind.png">
+          <div>
+            <p class="wind">-- km/hr</p>
+            <p>Wind Speed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apikey = "b679a06a6863f9901fe98e13b13c5651";
+    const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+    const searchbox = document.querySelector(".search input");
+    const searchbtn = document.querySelector(".search button");
+    const weathericon = document.querySelector(".weather-icon");
+
+    async function checkwheather(city) {
+      if (!city) return;
+
+      const response = await fetch(apiurl + city + `&appid=${apikey}`);
+
+      if (response.status == 404) {
+        document.querySelector(".city").innerHTML = "City not found";
+        document.querySelector(".temp").innerHTML = "--";
+        document.querySelector(".humidity").innerHTML = "--";
+        document.querySelector(".wind").innerHTML = "--";
+        weathericon.src = "images/mist.png";
+        return;
+      }
+
+      var data = await response.json();
+
+      document.querySelector(".city").innerHTML = data.name;
+      document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°C";
+      document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+      document.querySelector(".wind").innerHTML = data.wind.speed + " km/hr";
+
+      if (data.weather[0].main == "Clouds") {
+        weathericon.src = "images/clouds.png";
+      } else if (data.weather[0].main == "Clear") {
+        weathericon.src = "images/clear.png";
+      } else if (data.weather[0].main == "Rain") {
+        weathericon.src = "images/rain.png";
+      } else if (data.weather[0].main == "Drizzle") {
+        weathericon.src = "images/drizzle.png";
+      } else if (data.weather[0].main == "Mist") {
+        weathericon.src = "images/mist.png";
+      }
+    }
+
+    // ✅ When search button clicked
+    searchbtn.addEventListener("click", () => {
+      if (searchbox.value.trim() === "") {
+        checkwheather("London");
+      } else {
+        checkwheather(searchbox.value);
+      }
+    });
+    window.addEventListener("load", () => {
+      checkwheather("hyderabad"); 
+    });
+  </script>
+</body>
+</html>
